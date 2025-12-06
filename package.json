@@ -1,0 +1,29 @@
+{
+    "name": "onyx-ai",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Onyx AI - Study Companion Platform",
+    "workspaces": [
+        "frontend",
+        "backend",
+        "shared",
+        "database"
+    ],
+    "scripts": {
+        "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+        "dev:frontend": "npm run dev --workspace=frontend",
+        "dev:backend": "npm run dev --workspace=backend",
+        "build": "npm run build --workspaces",
+        "lint": "npm run lint --workspaces",
+        "db:migrate": "npm run migrate --workspace=database",
+        "db:seed": "npm run seed --workspace=database",
+        "db:studio": "npm run studio --workspace=database"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2",
+        "typescript": "^5.3.3"
+    },
+    "engines": {
+        "node": ">=18.17.0"
+    }
+}

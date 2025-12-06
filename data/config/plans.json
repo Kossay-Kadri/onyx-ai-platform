@@ -1,0 +1,79 @@
+{
+    "plans": [
+        {
+            "id": "free",
+            "name": "Free",
+            "monthlyPrice": 0,
+            "packsPerMonth": 3,
+            "maxUploadMB": 25,
+            "maxFilesPerPack": 5,
+            "maxProjects": 2,
+            "maxBuilderDocs": 3,
+            "queuePriority": 1,
+            "features": [
+                "Basic Study Pack",
+                "Summary only",
+                "Limited exports"
+            ],
+            "isActive": true
+        },
+        {
+            "id": "student-pro",
+            "name": "Student Pro",
+            "monthlyPrice": 9,
+            "packsPerMonth": 15,
+            "maxUploadMB": 100,
+            "maxFilesPerPack": 15,
+            "maxProjects": 10,
+            "maxBuilderDocs": 20,
+            "queuePriority": 2,
+            "features": [
+                "Full Study Pack sections",
+                "PDF exports",
+                "CV Builder",
+                "Share links",
+                "Email support"
+            ],
+            "isActive": true
+        },
+        {
+            "id": "power-user",
+            "name": "Power User",
+            "monthlyPrice": 24,
+            "packsPerMonth": 50,
+            "maxUploadMB": 250,
+            "maxFilesPerPack": 25,
+            "maxProjects": 50,
+            "maxBuilderDocs": 100,
+            "queuePriority": 3,
+            "features": [
+                "All Student Pro features",
+                "Priority queue",
+                "Advanced Builder tools",
+                "API access",
+                "Priority support"
+            ],
+            "isActive": true
+        },
+        {
+            "id": "team",
+            "name": "Team / Faculty",
+            "monthlyPrice": 99,
+            "packsPerMonth": 999,
+            "maxUploadMB": 500,
+            "maxFilesPerPack": 25,
+            "maxProjects": 999,
+            "maxBuilderDocs": 999,
+            "queuePriority": 4,
+            "features": [
+                "All Power User features",
+                "Multi-seat (up to 10)",
+                "Team dashboard",
+                "Analytics",
+                "Dedicated support",
+                "Custom branding"
+            ],
+            "isActive": true
+        }
+    ]
+}

@@ -1,0 +1,212 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// ==========================================
+// User & Auth
+// ==========================================
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String?
+  name          String?
+  role          String    @default("USER") // UserRole: USER, ADMIN
+  image         String?
+  provider      String?   
+  providerId    String?
+
+  profile       UserProfile?
+  subscription  Subscription?
+  projects      Project[]
+  studyPacks    StudyPack[]
+  documents     BuilderDocument[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model UserProfile {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  bio               String?
+  title             String?
+  location          String?
+  education         String   @default("[]") 
+  experiences       String   @default("[]") 
+  skills            String   @default("[]") 
+  languages         String   @default("[]") 
+  certificates      String   @default("[]") 
+  socialLinks       String   @default("{}") 
+  preferredLanguage String   @default("en")
+
+  updatedAt         DateTime @updatedAt
+}
+
+// ==========================================
+// Core Feature: Study Packs
+// ==========================================
+
+model StudyPack {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title          String
+  subject        String
+  chapter        String?
+  speciality     String?
+  
+  status         String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  metadata       String?   
+  
+  sections       StudyPackSection[]
+  sharedLinks    SharedLink[]
+  
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model StudyPackSection {
+  id          String    @id @default(uuid())
+  studyPackId String
+  studyPack   StudyPack @relation(fields: [studyPackId], references: [id], onDelete: Cascade)
+  
+  type        String    // SUMMARY, QUIZZES, VIDEOS, etc.
+  content     String    
+  orderIndex  Int
+  
+  createdAt   DateTime  @default(now())
+}
+
+// ==========================================
+// Core Feature: Projects
+// ==========================================
+
+model Project {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title       String
+  description String?
+  content     String?
+  status      String   @default("DRAFT")
+  priority    String   @default("MEDIUM")
+  startDate   DateTime?
+  endDate     DateTime?
+  
+  speciality  String?
+  tags        String   @default("[]") 
+  
+  sharedLinks SharedLink[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SharedLink {
+  id          String    @id @default(uuid())
+  
+  studyPackId String?
+  studyPack   StudyPack? @relation(fields: [studyPackId], references: [id], onDelete: Cascade)
+  
+  projectId   String?
+  project     Project?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  token       String    @unique
+  expiresAt   DateTime?
+  views       Int       @default(0)
+  
+  createdAt   DateTime  @default(now())
+}
+
+// ==========================================
+// Core Feature: CV/Builder
+// ==========================================
+
+model BuilderDocument {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type      String   // CV, COVER_LETTER, etc.
+  title     String
+  content   String   
+  metadata  String?  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// Billing & Subscriptions
+// ==========================================
+
+model Subscription {
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  planId          String
+  plan            SubscriptionPlan @relation(fields: [planId], references: [id])
+  
+  status          String    @default("TRIAL") 
+  currentPeriodEnd DateTime
+  cancelAtPeriodEnd Boolean @default(false)
+  
+  stripeCustomerId String?
+  stripeSubscriptionId String?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model SubscriptionPlan {
+  id               String   @id @default(uuid())
+  name             String   @unique
+  monthlyPrice     Float    
+  yearlyPrice      Float?   
+  currency         String   @default("USD")
+  
+  queuePriority    Int      @default(1)
+  features         String   @default("[]") 
+  isActive         Boolean  @default(true)
+  
+  subscriptions    Subscription[]
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// ==========================================
+// Admin & System
+// ==========================================
+
+model AdminAuditLog {
+  id          String   @id @default(uuid())
+  adminId     String
+  action      String
+  targetData  String?  
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+}
+
+model FeatureFlag {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  isEnabled   Boolean  @default(false)
+  description String?
+  config      String?  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
